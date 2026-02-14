@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be my Valentine? 💋💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffd9e8 0%, #ffb6c9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem;
+            position: relative;
+            overflow-x: hidden;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        /* floating heart balloons container */
+        .float-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart-float {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.6;
+            filter: drop-shadow(0 8px 12px #ff80a5);
+            animation: drift 20s infinite alternate ease-in-out;
+            user-select: none;
+            will-change: transform;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(12vw, -10vh) rotate(8deg) scale(1.2); }
+            50% { transform: translate(-8vw, 12vh) rotate(-6deg) scale(0.9); }
+            75% { transform: translate(10vw, -8vh) rotate(7deg) scale(1.15); }
+            100% { transform: translate(-10vw, 6vh) rotate(-5deg) scale(1); }
+        }
+
+        /* main card */
+        .valentine-card {
+            background: rgba(255, 240, 248, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 56px;
+            padding: 2rem 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 30px 50px rgba(200, 30, 80, 0.4),
+                        0 0 0 4px #ffeef2 inset,
+                        0 0 0 6px #ffb0c3 inset;
+            border: 2px solid #ff9bb0;
+            text-align: center;
+            z-index: 20;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: clamp(2.6rem, 13vw, 4.2rem);
+            font-weight: 800;
+            color: #c72e65;
+            text-shadow: 3px 3px 0 #ffd1df, 5px 5px 0 rgba(255, 80, 130, 0.3);
+            letter-spacing: 2px;
+            line-height: 1.2;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .question {
+            font-size: clamp(1.8rem, 7vw, 3rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #e63e6e, #b82d5a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2.2rem;
+        }
+        .question span {
+            background: rgba(255, 220, 235, 0.8);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            display: inline-block;
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffb0c9;
+        }
+
+        /* button container — relative for runaway no */
+        .button-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            min-height: 130px;
+            width: 100%;
+            margin: 2.2rem 0 1.8rem;
+            flex-wrap: wrap;
+            z-index: 30;
+        }
+
+        .btn {
+            font-size: clamp(2.2rem, 9vw, 3.2rem);
+            font-weight: 700;
+            padding: 0.9rem 2.2rem;
+            border: 4px solid #ff99b5;
+            border-radius: 80px;
+            background: white;
+            color: #b33762;
+            box-shadow: 0 8px 0 #942c51, 0 15px 25px #ff9bb9;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            letter-spacing: 1.5px;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            z-index: 30;
+            min-width: 160px;
+            flex: 0 1 auto;
+        }
+
+        .btn-yes {
+            background: #ffe2ec;
+            color: #ac2855;
+            box-shadow: 0 8px 0 #982d54, 0 15px 25px #ff94b4;
+        }
+
+        .btn-no {
+            background: #fff2e6;
+            color: #b33f64;
+        }
+
+        /* runaway no button (absolute mode) */
+        .btn-no.escape-mode {
+            position: absolute;
+            transition: left 0.2s cubic-bezier(0.1, 0.8, 0.3, 1.2), top 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 5px 0 #942c51, 0 12px 22px #e06e92;
+        }
+
+        /* secret message after YES */
+        .love-message {
+            margin-top: 2rem;
+            background: #fff0f7f2;
+            border-radius: 60px;
+            padding: 2rem 1.5rem;
+            font-size: clamp(1.6rem, 6vw, 2.4rem);
+            font-weight: 600;
+            color: #c2185b;
+            border: 6px dotted #ff87aa;
+            transition: opacity 0.3s;
+            line-height: 1.6;
+            word-break: break-word;
+            box-shadow: 0 8px 0 #e08ea8;
+        }
+
+        .love-message.hidden {
+            display: none;
+        }
+
+        .kiss-line {
+            font-size: clamp(2rem, 7vw, 2.8rem);
+            background: #ffe0eb;
+            border-radius: 50px;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0 0.8rem;
+            border: 3px solid #ff6f9b;
+            color: #a12d55;
+            display: inline-block;
+            box-shadow: 0 5px 0 #cf6788;
+        }
+
+        .hearts-explosion {
+            font-size: 2.8rem;
+            letter-spacing: 10px;
+            animation: burst 1.4s infinite;
+            margin: 0.6rem 0;
+        }
+
+        @keyframes burst {
+            0% { transform: scale(1); text-shadow: 0 0 5px hotpink; }
+            50% { transform: scale(1.2); text-shadow: 0 0 20px red, 0 0 30px pink; }
+        }
+
+        .big-kiss {
+            font-size: 3.5rem;
+            line-height: 1.4;
+        }
+
+        footer {
+            font-size: 1.3rem;
+            color: #d45c80;
+            margin-top: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* mobile fine-tuning */
+        @media (max-width: 450px) {
+            .valentine-card {
+                padding: 1.5rem 1rem;
+                border-radius: 40px;
+            }
+            .button-container {
+                gap: 1rem;
+                min-height: 120px;
+            }
+            .btn {
+                min-width: 130px;
+                padding: 0.7rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- floating heart balloons container -->
+    <div class="float-hearts" id="heartBalloons"></div>
+
+    <!-- main card -->
+    <div class="valentine-card" id="mainCard">
+        <h1>
+            <span class="heart-big">❤️</span> Valentine <span class="heart-big">❤️</span>
+        </h1>
+
+        <div class="question">
+            <span>will you be my Valentine?</span>
+        </div>
+
+        <!-- yes + no buttons -->
+        <div class="button-container" id="buttonContainer">
+            <button class="btn btn-yes" id="yesBtn">YES 💖</button>
+            <button class="btn btn-no" id="noBtn">NO 😿</button>
+        </div>
+
+        <!-- final loving message (hidden initially) -->
+        <div id="loveMessage" class="love-message hidden">
+            <div class="hearts-explosion">💘 💓 💖</div>
+            <strong>i knew u would say yes!!</strong>
+            <div class="big-kiss">😘😘😘</div>
+            <div class="kiss-line">
+                i loveee youu soo muchh 💋<br>
+                give me 5 kissesss ummmaaahhh 💋💋💋💋💋
+            </div>
+            <div class="hearts-explosion">❤️ 🧡 💛 💚 💙 💜</div>
+            <span style="font-size:2.2rem;">🥰 💕 💞</span>
+            <small style="display:block; margin-top:15px; font-size:1.4rem;">forever yours</small>
+        </div>
+
+        <footer>💗 be mine forever 💗</footer>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- FLOATING HEART BALLOONS (lots of them) ----------
+            const balloonContainer = document.getElementById('heartBalloons');
+            const heartsList = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🩷', '🤍', '💖', '💗', '💘', '💝', '❤️‍🔥', '💞', '💓', '💕'];
+            const heartCount = 26;  // nice amount
+
+            for (let i = 0; i < heartCount; i++) {
+                const float = document.createElement('div');
+                float.className = 'heart-float';
+                float.innerText = heartsList[Math.floor(Math.random() * heartsList.length)];
+                // random size between 1.8rem and 4.5rem
+                const size = 1.8 + Math.random() * 3;
+                float.style.fontSize = size + 'rem';
+                float.style.left = Math.random() * 100 + '%';
+                float.style.top = Math.random() * 100 + '%';
+                // random duration between 14s and 32s
+                const duration = 14 + Math.random() * 18;
+                float.style.animation = `drift ${duration}s infinite alternate ease-in-out`;
+                float.style.animationDelay = Math.random() * -10 + 's';
+                float.style.opacity = 0.5 + Math.random() * 0.45;
+                balloonContainer.appendChild(float);
+            }
+
+            // ---------- BUTTON LOGIC: runaway NO & YES reveal ----------
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const loveMsg = document.getElementById('loveMessage');
+            const btnContainer = document.getElementById('buttonContainer');
+            const card = document.getElementById('mainCard');
+
+            // function to move NO button to a random spot (within card)
+            function moveNoButtonAway() {
+                if (noBtn.style.display === 'none') return;  // already hidden
+
+                // if not already in escape mode, switch to absolute
+                if (!noBtn.classList.contains('escape-mode')) {
+                    noBtn.classList.add('escape-mode');
+                    // set initial left/top based on current position relative to container
+                    const containerRect = btnContainer.getBoundingClientRect();
+                    const btnRect = noBtn.getBoundingClientRect();
+                    let leftRelative = btnRect.left - containerRect.left;
+                    let topRelative = btnRect.top - containerRect.top;
+                    // ensure positive
+                    leftRelative = Math.max(5, leftRelative);
+                    topRelative = Math.max(5, topRelative);
+                    noBtn.style.left = leftRelative + 'px';
+                    noBtn.style.top = topRelative + 'px';
+                }
+
+                // boundaries inside card
+                const cardRect = card.getBoundingClientRect();
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+
+                // keep button fully inside card with small margin
+                const minLeft = 10;
+                const maxLeft = card.offsetWidth - btnWidth - 15;
+                const minTop = 20;  // a bit from top
+                const maxTop = card.offsetHeight - btnHeight - 30;
+
+                // current position
+                let currentLeft = parseFloat(noBtn.style.left) || 30;
+                let currentTop = parseFloat(noBtn.style.top) || 50;
+
+                // random jump: -70 to +70 px
+                let newLeft = currentLeft + (Math.random() * 140 - 70);
+                let newTop = currentTop + (Math.random() * 130 - 65);
+
+                // clamp
+                newLeft = Math.min(maxLeft, Math.max(minLeft, newLeft));
+                newTop = Math.min(maxTop, Math.max(minTop, newTop));
+
+                noBtn.style.left = newLeft + 'px';
+                noBtn.style.top = newTop + 'px';
+            }
+
+            // --- trigger escape on multiple events (mobile + desktop) ---
+            noBtn.addEventListener('mouseenter', (e) => {
+                e.preventDefault();
+                moveNoButtonAway();
+            });
+
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();   // prevent zoom or long press
+                moveNoButtonAway();
+            });
+
+            noBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                moveNoButtonAway();
+            });
+
+            // YES button click → hide buttons, show loving message + extra hearts
+            yesBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                // hide both buttons
+                yesBtn.style.display = 'none';
+                noBtn.style.display = 'none';
+                // show message
+                loveMsg.classList.remove('hidden');
+
+                // ADD extra floating hearts (celebration)
+                for (let i = 0; i < 10; i++) {
+                    const extra = document.createElement('div');
+                    extra.className = 'heart-float';
+                    extra.innerText = ['💋', '💖', '💗', '💘', '❤️', '🧡', '💛', '💚', '💙', '💜'][Math.floor(Math.random() * 10)];
+                    extra.style.fontSize = (2 + Math.random() * 3) + 'rem';
+                    extra.style.left = Math.random() * 100 + '%';
+                    extra.style.top = Math.random() * 100 + '%';
+                    extra.style.animation = `drift ${12 + Math.random() * 15}s infinite alternate`;
+                    extra.style.opacity = 0.8;
+                    balloonContainer.appendChild(extra);
+                }
+            });
+
+            // also trigger yes on touch (mobile)
+            yesBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                yesBtn.click();
+            });
+
+            // prevent context menu on buttons
+            noBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+            yesBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // ensure container is relative
+            btnContainer.style.position = 'relative';
+
+            // if window resizes, keep runaway button inside card
+            window.addEventListener('resize', () => {
+                if (noBtn.classList.contains('escape-mode') && noBtn.style.display !== 'none') {
+                    const card = document.getElementById('mainCard');
+                    const btnWidth = noBtn.offsetWidth;
+                    const btnHeight = noBtn.offsetHeight;
+                    const maxLeft = card.offsetWidth - btnWidth - 15;
+                    const maxTop = card.offsetHeight - btnHeight - 30;
+                    let left = parseFloat(noBtn.style.left) || 50;
+                    let top = parseFloat(noBtn.style.top) || 50;
+                    left = Math.min(maxLeft, Math.max(15, left));
+                    top = Math.min(maxTop, Math.max(20, top));
+                    noBtn.style.left = left + 'px';
+                    noBtn.style.top = top + 'px';
+                }
+            });
+
+            // tiny extra: add some heart emoji styles
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .heart-big {
+                    font-size: 1.2em;
+                    animation: pulse 1.4s infinite;
+                    display: inline-block;
+                }
+                @keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.2); filter: drop-shadow(0 0 8px crimson); }
+                }
+            `;
+            document.head.appendChild(style);
+        })();
+    </script>
+
+    <!-- tiny extra adjustments -->
+    <style>
+        /* ensure kiss message looks great */
+        .love-message {
+            background: #fff0f8f0;
+        }
+        .btn-no.escape-mode {
+            white-space: nowrap;
+            max-width: 45vw;
+        }
+        /* more hearts everywhere */
+        .float-hearts {
+            overflow: hidden;
+        }
+    </style>
+</body>
+</html>
